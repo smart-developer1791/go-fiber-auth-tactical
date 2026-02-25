@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tactical Command - Enlist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+      defer
+    ></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Russo+One&display=swap");
+
+      .font-military {
+        font-family: "Black Ops One", cursive;
+      }
+      .font-tactical {
+        font-family: "Russo One", sans-serif;
+      }
+
+      .camo-bg {
+        background:
+          repeating-linear-gradient(
+            45deg,
+            rgba(34, 51, 34, 0.8) 0px,
+            rgba(34, 51, 34, 0.8) 20px,
+            rgba(51, 68, 51, 0.8) 20px,
+            rgba(51, 68, 51, 0.8) 40px
+          ),
+          repeating-linear-gradient(
+            -45deg,
+            rgba(68, 85, 68, 0.6) 0px,
+            rgba(68, 85, 68, 0.6) 15px,
+            rgba(51, 68, 51, 0.6) 15px,
+            rgba(51, 68, 51, 0.6) 30px
+          ),
+          linear-gradient(180deg, #1a2614 0%, #0d1a0a 100%);
+      }
+
+      @keyframes radar-sweep {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes dog-tag-swing {
+        0%,
+        100% {
+          transform: rotate(-5deg) translateY(0);
+        }
+        50% {
+          transform: rotate(5deg) translateY(5px);
+        }
+      }
+
+      @keyframes star-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: drop-shadow(0 0 5px #ffd700);
+        }
+        50% {
+          transform: scale(1.2);
+          filter: drop-shadow(0 0 15px #ffd700);
+        }
+      }
+
+      @keyframes scan-line {
+        0% {
+          top: -10%;
+        }
+        100% {
+          top: 110%;
+        }
+      }
+
+      @keyframes march {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+
+      .radar-container {
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        border: 2px solid rgba(0, 255, 0, 0.3);
+        border-radius: 50%;
+        bottom: 10%;
+        left: 5%;
+      }
+
+      .radar-sweep {
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        top: 0;
+        left: 50%;
+        transform-origin: bottom left;
+        background: linear-gradient(90deg, rgba(0, 255, 0, 0.5), transparent);
+        animation: radar-sweep 4s linear infinite;
+      }
+
+      .radar-ring {
+        position: absolute;
+        border: 1px solid rgba(0, 255, 0, 0.2);
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .dog-tag {
+        position: absolute;
+        width: 55px;
+        height: 90px;
+        background: linear-gradient(145deg, #8b8b8b, #6b6b6b);
+        border-radius: 10px 10px 20px 20px;
+        animation: dog-tag-swing 3s ease-in-out infinite;
+        box-shadow:
+          inset 0 2px 4px rgba(255, 255, 255, 0.3),
+          0 4px 8px rgba(0, 0, 0, 0.4);
+      }
+
+      .military-star {
+        position: absolute;
+        animation: star-pulse 2s ease-in-out infinite;
+      }
+
+      .military-star svg {
+        fill: #ffd700;
+        filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+      }
+
+      .tactical-form {
+        background: linear-gradient(
+          145deg,
+          rgba(34, 51, 34, 0.95),
+          rgba(17, 34, 17, 0.98)
+        );
+        border: 2px solid rgba(0, 255, 0, 0.3);
+        box-shadow:
+          0 0 30px rgba(0, 255, 0, 0.1),
+          inset 0 0 60px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+      }
+
+      .tactical-form::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 255, 0, 0.03) 2px,
+          rgba(0, 255, 0, 0.03) 4px
+        );
+        pointer-events: none;
+        border-radius: inherit;
+      }
+
+      .scan-line {
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 255, 0, 0.5),
+          transparent
+        );
+        animation: scan-line 3s linear infinite;
+        pointer-events: none;
+      }
+
+      .input-tactical {
+        background: rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(0, 255, 0, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .input-tactical:focus {
+        border-color: #00ff00;
+        box-shadow:
+          0 0 15px rgba(0, 255, 0, 0.3),
+          inset 0 0 10px rgba(0, 255, 0, 0.1);
+      }
+
+      .input-tactical.error {
+        border-color: #ff4444;
+        box-shadow: 0 0 15px rgba(255, 68, 68, 0.3);
+      }
+
+      .input-tactical.success {
+        border-color: #00ff00;
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+      }
+
+      .btn-tactical {
+        background: linear-gradient(145deg, #2d4a2d, #1a2e1a);
+        border: 2px solid rgba(0, 255, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .btn-tactical:hover {
+        background: linear-gradient(145deg, #3d5a3d, #2a3e2a);
+        box-shadow: 0 0 25px rgba(0, 255, 0, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-tactical::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 255, 0, 0.2),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .btn-tactical:hover::before {
+        left: 100%;
+      }
+
+      .corner-bracket {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(0, 255, 0, 0.5);
+      }
+
+      .corner-bracket.tl {
+        top: -2px;
+        left: -2px;
+        border-right: none;
+        border-bottom: none;
+      }
+      .corner-bracket.tr {
+        top: -2px;
+        right: -2px;
+        border-left: none;
+        border-bottom: none;
+      }
+      .corner-bracket.bl {
+        bottom: -2px;
+        left: -2px;
+        border-right: none;
+        border-top: none;
+      }
+      .corner-bracket.br {
+        bottom: -2px;
+        right: -2px;
+        border-left: none;
+        border-top: none;
+      }
+
+      .strength-bar {
+        transition: all 0.3s ease;
+      }
+
+      .medal {
+        animation: march 2s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body
+    class="camo-bg min-h-screen flex items-center justify-center p-4 overflow-x-hidden relative"
+  >
+    <!-- Radar -->
+    <div class="radar-container hidden lg:block">
+      <div class="radar-sweep"></div>
+      <div class="radar-ring" style="width: 25%; height: 25%"></div>
+      <div class="radar-ring" style="width: 50%; height: 50%"></div>
+      <div class="radar-ring" style="width: 75%; height: 75%"></div>
+      <div class="radar-ring" style="width: 100%; height: 100%"></div>
+    </div>
+
+    <!-- Dog Tags -->
+    <div class="dog-tag hidden md:block" style="top: 15%; right: 8%"></div>
+    <div
+      class="dog-tag hidden lg:block"
+      style="bottom: 20%; right: 5%; animation-delay: 1.5s"
+    ></div>
+
+    <!-- Military Stars -->
+    <div class="military-star hidden md:block" style="top: 8%; left: 15%">
+      <svg width="35" height="35" viewBox="0 0 24 24">
+        <polygon points="12,2 15,9 22,9 17,14 19,22 12,17 5,22 7,14 2,9 9,9" />
+      </svg>
+    </div>
+    <div
+      class="military-star hidden lg:block"
+      style="top: 50%; right: 10%; animation-delay: 0.7s"
+    >
+      <svg width="25" height="25" viewBox="0 0 24 24">
+        <polygon points="12,2 15,9 22,9 17,14 19,22 12,17 5,22 7,14 2,9 9,9" />
+      </svg>
+    </div>
+
+    <!-- Register Form -->
+    <div
+      x-data="registerForm()"
+      class="tactical-form relative rounded-lg p-8 w-full max-w-md"
+    >
+      <div class="scan-line"></div>
+      <div class="corner-bracket tl"></div>
+      <div class="corner-bracket tr"></div>
+      <div class="corner-bracket bl"></div>
+      <div class="corner-bracket br"></div>
+
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <div class="flex justify-center mb-4">
+          <!-- Medal Icon -->
+          <div class="medal">
+            <svg
+              class="w-14 h-14 text-yellow-500"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M12 2L9 7H3l4.5 5L6 17l6-3 6 3-1.5-5L21 7h-6l-3-5zm0 4.3L13.7 9h3.1l-2.5 2.8.9 3.2-3.2-1.7-3.2 1.7.9-3.2L7.2 9h3.1L12 6.3z"
+              />
+              <circle cx="12" cy="20" r="3" fill="#8b6914" />
+              <rect x="11" y="16" width="2" height="4" fill="#ffd700" />
+            </svg>
+          </div>
+        </div>
+        <h1 class="font-military text-2xl text-green-400 tracking-wider mb-2">
+          ENLISTMENT FORM
+        </h1>
+        <p class="font-tactical text-green-300/60 text-xs tracking-widest">
+          JOIN THE TACTICAL COMMAND
+        </p>
+      </div>
+
+      <!-- Alert -->
+      <div
+        x-show="alert.show"
+        x-transition
+        :class="alert.type === 'success' ? 'border-green-500 bg-green-900/50' : 'border-red-500 bg-red-900/50'"
+        class="border rounded p-3 mb-4 text-sm font-tactical"
+      >
+        <p
+          :class="alert.type === 'success' ? 'text-green-300' : 'text-red-300'"
+          x-text="alert.message"
+        ></p>
+      </div>
+
+      <form @submit.prevent="submit" class="space-y-4">
+        <!-- Email -->
+        <div>
+          <label
+            class="block font-tactical text-green-400 text-xs tracking-widest mb-1"
+          >
+            ◆ CONTACT EMAIL
+          </label>
+          <input
+            type="email"
+            x-model="form.email"
+            @input.debounce.500ms="validateFieldAsync('email')"
+            :class="{'error': errors.email, 'success': validated.email}"
+            class="input-tactical w-full px-4 py-3 rounded text-green-300 font-tactical placeholder-green-700 focus:outline-none"
+            placeholder="recruit@tactical.mil"
+          />
+          <div class="flex items-center mt-1 h-4">
+            <span
+              x-show="validating.email"
+              class="text-yellow-500 text-xs font-tactical"
+              >⟳ Verifying...</span
+            >
+            <span
+              x-show="errors.email && !validating.email"
+              x-text="errors.email"
+              class="text-red-400 text-xs font-tactical"
+            ></span>
+            <span
+              x-show="validated.email && !validating.email"
+              class="text-green-400 text-xs font-tactical"
+              >✓ Confirmed</span
+            >
+          </div>
+        </div>
+
+        <!-- Call Sign -->
+        <div>
+          <label
+            class="block font-tactical text-green-400 text-xs tracking-widest mb-1"
+          >
+            ◆ CALL SIGN
+          </label>
+          <input
+            type="text"
+            x-model="form.callsign"
+            @input.debounce.300ms="validateFieldAsync('callsign')"
+            :class="{'error': errors.callsign, 'success': validated.callsign}"
+            class="input-tactical w-full px-4 py-3 rounded text-green-300 font-tactical placeholder-green-700 focus:outline-none uppercase"
+            placeholder="ALPHA-BRAVO"
+            maxlength="15"
+          />
+          <div class="flex items-center mt-1 h-4">
+            <span
+              x-show="errors.callsign"
+              x-text="errors.callsign"
+              class="text-red-400 text-xs font-tactical"
+            ></span>
+            <span
+              x-show="validated.callsign && !errors.callsign"
+              class="text-green-400 text-xs font-tactical"
+              >✓ Call sign approved</span
+            >
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label
+            class="block font-tactical text-green-400 text-xs tracking-widest mb-1"
+          >
+            ◆ ACCESS CODE
+          </label>
+          <div class="relative">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              x-model="form.password"
+              @input.debounce.200ms="validatePassword"
+              :class="{'error': errors.password, 'success': validated.password}"
+              class="input-tactical w-full px-4 py-3 rounded text-green-300 font-tactical placeholder-green-700 focus:outline-none pr-12"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              @click="showPassword = !showPassword"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 hover:text-green-300"
+            >
+              <svg
+                x-show="!showPassword"
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                />
+              </svg>
+              <svg
+                x-show="showPassword"
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                />
+              </svg>
+            </button>
+          </div>
+          <!-- Strength Meter -->
+          <div class="mt-2">
+            <div class="flex gap-1 mb-1">
+              <template x-for="i in 5" :key="i">
+                <div
+                  class="strength-bar h-1 flex-1 rounded"
+                  :class="i <= strength ? strengthColors[strength] : 'bg-gray-700'"
+                ></div>
+              </template>
+            </div>
+            <p
+              class="text-xs font-tactical"
+              :class="strengthTextColors[strength]"
+              x-text="strengthLabels[strength]"
+            ></p>
+          </div>
+          <p
+            x-show="errors.password"
+            x-text="errors.password"
+            class="text-red-400 text-xs mt-1 font-tactical"
+          ></p>
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+          <label
+            class="block font-tactical text-green-400 text-xs tracking-widest mb-1"
+          >
+            ◆ CONFIRM ACCESS CODE
+          </label>
+          <input
+            type="password"
+            x-model="form.confirm"
+            @input.debounce.300ms="validateConfirm"
+            :class="{'error': errors.confirm, 'success': validated.confirm}"
+            class="input-tactical w-full px-4 py-3 rounded text-green-300 font-tactical placeholder-green-700 focus:outline-none"
+            placeholder="••••••••"
+          />
+          <div class="flex items-center mt-1 h-4">
+            <span
+              x-show="errors.confirm"
+              x-text="errors.confirm"
+              class="text-red-400 text-xs font-tactical"
+            ></span>
+            <span
+              x-show="validated.confirm && !errors.confirm"
+              class="text-green-400 text-xs font-tactical"
+              >✓ Codes match</span
+            >
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          :disabled="loading || !canSubmit"
+          class="btn-tactical w-full py-4 rounded font-military text-green-300 tracking-widest text-lg disabled:opacity-50 disabled:cursor-not-allowed mt-6"
+        >
+          <span
+            x-show="!loading"
+            class="flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+              />
+            </svg>
+            COMPLETE ENLISTMENT
+          </span>
+          <span x-show="loading" class="flex items-center justify-center gap-2">
+            <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+            PROCESSING...
+          </span>
+        </button>
+      </form>
+
+      <!-- Login Link -->
+      <div class="mt-6 text-center border-t border-green-900 pt-4">
+        <p class="font-tactical text-green-500/60 text-sm">
+          ALREADY ENLISTED?
+          <a
+            href="/login"
+            class="text-green-400 hover:text-green-300 underline underline-offset-4"
+          >
+            ACCESS TERMINAL
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      function registerForm() {
+        return {
+          form: { email: "", callsign: "", password: "", confirm: "" },
+          errors: {},
+          validated: {},
+          validating: {},
+          alert: { show: false, type: "", message: "" },
+          loading: false,
+          showPassword: false,
+          strength: 0,
+          strengthLabels: [
+            "",
+            "Vulnerable",
+            "Basic",
+            "Secure",
+            "Fortified",
+            "Maximum Security",
+          ],
+          strengthColors: {
+            1: "bg-red-500",
+            2: "bg-orange-500",
+            3: "bg-yellow-500",
+            4: "bg-green-500",
+            5: "bg-emerald-400",
+          },
+          strengthTextColors: {
+            0: "text-gray-500",
+            1: "text-red-400",
+            2: "text-orange-400",
+            3: "text-yellow-400",
+            4: "text-green-400",
+            5: "text-emerald-300",
+          },
+
+          get canSubmit() {
+            return (
+              this.validated.email &&
+              this.validated.callsign &&
+              this.validated.password &&
+              this.validated.confirm &&
+              !Object.values(this.errors).some((e) => e)
+            );
+          },
+
+          async validateFieldAsync(field) {
+            const value = this.form[field]?.trim();
+            this.errors[field] = "";
+            this.validated[field] = false;
+
+            if (!value) {
+              this.errors[field] =
+                field === "email" ? "Email required" : "Call sign required";
+              return;
+            }
+
+            this.validating[field] = true;
+            try {
+              const res = await fetch("/api/validate-field", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ field, value }),
+              });
+              const data = await res.json();
+
+              if (data.valid) {
+                this.validated[field] = true;
+              } else {
+                this.errors[field] = data.message;
+              }
+            } catch (e) {
+              this.errors[field] = "Validation failed";
+            }
+            this.validating[field] = false;
+          },
+
+          validatePassword() {
+            const pwd = this.form.password;
+            this.errors.password = "";
+            this.validated.password = false;
+            this.strength = 0;
+
+            if (!pwd) {
+              return;
+            }
+
+            if (pwd.length >= 8) this.strength++;
+            if (/[a-z]/.test(pwd)) this.strength++;
+            if (/[A-Z]/.test(pwd)) this.strength++;
+            if (/[0-9]/.test(pwd)) this.strength++;
+            if (/[!@#$%^&*(),.?":{}|<>]/.test(pwd)) this.strength++;
+
+            if (pwd.length < 8) {
+              this.errors.password = "Minimum 8 characters";
+            } else if (this.strength < 3) {
+              this.errors.password = "Add uppercase, lowercase, numbers";
+            } else {
+              this.validated.password = true;
+            }
+
+            this.validateConfirm();
+          },
+
+          validateConfirm() {
+            this.errors.confirm = "";
+            this.validated.confirm = false;
+
+            if (!this.form.confirm) return;
+
+            if (this.form.password !== this.form.confirm) {
+              this.errors.confirm = "Codes do not match";
+            } else {
+              this.validated.confirm = true;
+            }
+          },
+
+          async submit() {
+            this.alert.show = false;
+            if (!this.canSubmit) return;
+
+            this.loading = true;
+            try {
+              const res = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(this.form),
+              });
+              const data = await res.json();
+
+              if (data.success) {
+                this.alert = {
+                  show: true,
+                  type: "success",
+                  message: data.message,
+                };
+                setTimeout(() => (window.location.href = "/login"), 1500);
+              } else {
+                this.alert = {
+                  show: true,
+                  type: "error",
+                  message: data.message,
+                };
+                if (data.errors) {
+                  data.errors.forEach(
+                    (e) => (this.errors[e.field] = e.message),
+                  );
+                }
+              }
+            } catch (e) {
+              this.alert = {
+                show: true,
+                type: "error",
+                message: "Enlistment failed",
+              };
+            }
+            this.loading = false;
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
